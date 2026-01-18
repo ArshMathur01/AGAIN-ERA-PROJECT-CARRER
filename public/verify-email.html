@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification | Wise</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/sw-handler.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .verify-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .verify-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 60px 50px;
+            max-width: 500px;
+            text-align: center;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .verify-icon {
+            font-size: 4rem;
+            margin-bottom: 25px;
+        }
+
+        .verify-icon.loading {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .verify-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #00f3ff, #bc13fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .verify-message {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .btn-dashboard {
+            background: linear-gradient(45deg, #00f3ff, #bc13fe);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            color: #000;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-dashboard:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="verify-container">
+        <div class="verify-card">
+            <div class="verify-icon loading" id="icon">
+                <i class="fas fa-circle-notch"></i>
+            </div>
+            <h1 class="verify-title" id="title">Verifying Your Email...</h1>
+            <p class="verify-message" id="message">Please wait while we confirm your email address.</p>
+            <div id="actionButtons"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth } from './js/firebase-config.js';
+        import { applyActionCode } from "firebase/auth";
+
+        async function verifyEmail() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const oobCode = urlParams.get('oobCode'); // Firebase uses oobCode for verification
+
+            const icon = document.getElementById('icon');
+            const title = document.getElementById('title');
+            const message = document.getElementById('message');
+            const actionButtons = document.getElementById('actionButtons');
+
+            if (!oobCode) {
+                showError('No verification code provided');
+                return;
+            }
+
+            try {
+                await applyActionCode(auth, oobCode);
+
+                // Success
+                icon.innerHTML = '<i class="fas fa-check-circle" style="color: #00ff88;"></i>';
+                icon.classList.remove('loading');
+                title.textContent = 'Email Verified! 🎉';
+                message.textContent = 'Your account has been successfully verified. Welcome to Wise!';
+                actionButtons.innerHTML = '<a href="dashboard.html" class="btn-dashboard">Go to Dashboard <i class="fas fa-arrow-right"></i></a>';
+            } catch (error) {
+                console.error('Verification error:', error);
+                let errorMessage = 'Verification failed. The link may be expired or already used.';
+                if (error.code === 'auth/invalid-action-code') {
+                    errorMessage = 'The verification code is invalid or has expired.';
+                }
+                showError(errorMessage);
+            }
+        }
+
+        function showError(errorMessage) {
+            const icon = document.getElementById('icon');
+            const title = document.getElementById('title');
+            const message = document.getElementById('message');
+            const actionButtons = document.getElementById('actionButtons');
+
+            icon.innerHTML = '<i class="fas fa-exclamation-circle" style="color: #ff4d4d;"></i>';
+            icon.classList.remove('loading');
+            title.textContent = 'Verification Failed';
+            message.textContent = errorMessage;
+            actionButtons.innerHTML = '<a href="auth.html" class="btn-dashboard">Back to Login</a>';
+        }
+
+        // Start verification on page load
+        document.addEventListener('DOMContentLoaded', verifyEmail);
+    </script>
+</body>
+
+</html>

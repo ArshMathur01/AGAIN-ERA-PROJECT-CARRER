@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competitive Exams | Again Wise</title>
+    <meta name="description"
+        content="Complete guide to top academic competitive exams in India and globally. Syllabus, dates, and eligibility.">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Service Worker Fix -->
+    <script src="js/sw-handler.js"></script>
+
+    <style>
+        .exam-section {
+            padding: 120px 0 60px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .page-title {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, #a5a5a5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 25px;
+            padding-left: 55px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            color: #fff;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .category-filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 50px;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: #000;
+            border-color: var(--primary-color);
+        }
+
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .exam-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .exam-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--secondary-color);
+            box-shadow: 0 10px 30px rgba(188, 19, 254, 0.15);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .exam-title {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .exam-category {
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .exam-level {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .exam-details {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .detail-block {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .detail-block:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .detail-content {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.4;
+        }
+
+        .exam-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1px solid var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+            margin-top: auto;
+        }
+
+        .exam-btn:hover {
+            background: var(--secondary-color);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(188, 19, 254, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Again <span class="highlight">Wise</span></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="career-library.html">Careers</a></li>
+                <li><a href="hackathons.html">Hackathons</a></li>
+                <li><a href="exams.html" class="active">Exams</a></li>
+                <li><a href="index.html#footer">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="exam-section">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Competitive <span class="highlight"
+                        style="color: var(--secondary-color);">Exams</span></h1>
+                <p style="color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto;">
+                    Your ultimate guide to academic and professional entrance exams. Prepare smarter with complete
+                    details.
+                </p>
+            </div>
+
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" class="search-input"
+                    placeholder="Search exams (e.g., JEE, NEET, UPSC)...">
+            </div>
+
+            <div class="category-filters" id="categoryFilters">
+                <button class="filter-btn active" data-filter="All">All</button>
+                <button class="filter-btn" data-filter="Engineering">Engineering</button>
+                <button class="filter-btn" data-filter="Medical">Medical</button>
+                <button class="filter-btn" data-filter="Management">Management</button>
+                <button class="filter-btn" data-filter="Government">Govt</button>
+                <button class="filter-btn" data-filter="Study Abroad">Abroad</button>
+            </div>
+
+            <div class="exam-grid" id="examGrid">
+                <!-- Cards will be injected here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" class="footer">
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <a href="#">Again <span class="highlight">Wise</span></a>
+                <p>Tech Production</p>
+            </div>
+            <div class="footer-links">
+                <a href="mailto:arshmathur01@zohomail.in"><i class="fa-solid fa-envelope"></i></a>
+                <a href="https://www.instagram.com/_arsh_mathur/" target="_blank"><i
+                        class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.linkedin.com/in/arsh-mathur-451262219" target="_blank"><i
+                        class="fa-brands fa-linkedin"></i></a>
+                <a href="https://www.youtube.com/@MASTERYARSH" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Again Wise. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/exam-data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('examGrid');
+            const searchInput = document.getElementById('searchInput');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+
+            let currentFilter = 'All';
+
+            function renderExams(data) {
+                grid.innerHTML = '';
+
+                if (data.length === 0) {
+                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 50px; color: rgba(255,255,255,0.5);">No exams found matching your criteria.</div>';
+                    return;
+                }
+
+                data.forEach(exam => {
+                    const card = document.createElement('div');
+                    card.className = 'exam-card';
+                    card.innerHTML = `
+                        <div class="exam-header">
+                            <div>
+                                <div class="exam-category">${exam.category}</div>
+                                <h3 class="exam-title">${exam.name}</h3>
+                            </div>
+                            <span class="exam-level">${exam.level}</span>
+                        </div>
+                        
+                        <div class="exam-details">
+                            <p style="margin-bottom: 20px; font-size: 0.9rem; color: rgba(255,255,255,0.7); line-height: 1.5;">
+                                ${exam.overview}
+                            </p>
+
+                            <div class="detail-block">
+                                <span class="detail-label"><i class="fas fa-book"></i> Syllabus</span>
+                                <div class="detail-content">${exam.syllabus}</div>
+                            </div>
+
+                            <div class="detail-block">
+                                <span class="detail-label"><i class="far fa-calendar-check"></i> Typical Dates</span>
+                                <div class="detail-content">${exam.dates}</div>
+                            </div>
+
+                            <div class="detail-block">
+                                <span class="detail-label"><i class="fas fa-user-graduate"></i> Eligibility</span>
+                                <div class="detail-content">${exam.eligibility}</div>
+                            </div>
+                        </div>
+
+                        <a href="${exam.link}" target="_blank" class="exam-btn">Official Website <i class="fas fa-external-link-alt" style="margin-left: 5px;"></i></a>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+
+            function filterData() {
+                const term = searchInput.value.toLowerCase();
+
+                const filtered = examData.filter(exam => {
+                    const matchesSearch = exam.name.toLowerCase().includes(term) ||
+                        exam.category.toLowerCase().includes(term) ||
+                        exam.overview.toLowerCase().includes(term);
+
+                    const matchesFilter = currentFilter === 'All' || exam.category === currentFilter;
+
+                    return matchesSearch && matchesFilter;
+                });
+
+                renderExams(filtered);
+            }
+
+            // Initial Render
+            renderExams(examData);
+
+            // Search Listener
+            searchInput.addEventListener('input', filterData);
+
+            // Filter Buttons
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remove active class from all
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    // Add to clicked
+                    btn.classList.add('active');
+
+                    currentFilter = btn.dataset.filter;
+                    filterData();
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

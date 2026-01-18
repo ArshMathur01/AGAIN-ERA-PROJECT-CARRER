@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Hackathons | Again Wise</title>
+    <meta name="description"
+        content="Discover the world's best hackathons for students and developers. Win prizes, get hired, and innovate.">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+
+    <!-- Service Worker Fix -->
+    <script src="js/sw-handler.js"></script>
+
+    <style>
+        .hackathon-section {
+            padding: 120px 0 60px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .page-title {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, #a5a5a5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 50px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 25px;
+            padding-left: 55px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            color: #fff;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .hackathon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .hack-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hack-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.15);
+        }
+
+        .hack-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .hack-card:hover::before {
+            opacity: 1;
+        }
+
+        .hack-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .hack-title {
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .hack-organizer {
+            color: var(--primary-color);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .hack-type {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .hack-details {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+        }
+
+        .detail-row i {
+            width: 25px;
+            color: var(--secondary-color);
+        }
+
+        .hack-prizes {
+            background: linear-gradient(45deg, rgba(0, 243, 255, 0.1), rgba(188, 19, 254, 0.1));
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .prize-title {
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .prize-value {
+            font-size: 1.1rem;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .hack-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .hack-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+
+        .hack-btn:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 10px;
+        }
+
+        .diff-Hard {
+            background: rgba(255, 77, 77, 0.2);
+            color: #ff4d4d;
+        }
+
+        .diff-Medium {
+            background: rgba(255, 166, 0, 0.2);
+            color: #ffa600;
+        }
+
+        .diff-Beginner {
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Again <span class="highlight">Wise</span></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="career-library.html">Careers</a></li>
+                <li><a href="hackathons.html" class="active">Hackathons</a></li>
+                <li><a href="exams.html">Exams</a></li>
+                <li><a href="index.html#footer">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hackathon-section">
+        <div class="container">
+            <div class="page-header">
+                <h1 class="page-title">Global <span class="highlight">Hackathons</span></h1>
+                <p style="color: rgba(255,255,255,0.7); max-width: 600px; margin: 0 auto;">
+                    Compete, innovate, and win big. Explore the world's most prestigious hackathons and coding
+                    challenges.
+                </p>
+            </div>
+
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="searchInput" class="search-input"
+                    placeholder="Search hackathons, organizers, or tags...">
+            </div>
+
+            <div class="hackathon-grid" id="hackathonGrid">
+                <!-- Cards will be injected here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" class="footer">
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <a href="#">Again <span class="highlight">Wise</span></a>
+                <p>Tech Production</p>
+            </div>
+            <div class="footer-links">
+                <a href="mailto:arshmathur01@zohomail.in"><i class="fa-solid fa-envelope"></i></a>
+                <a href="https://www.instagram.com/_arsh_mathur/" target="_blank"><i
+                        class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.linkedin.com/in/arsh-mathur-451262219" target="_blank"><i
+                        class="fa-brands fa-linkedin"></i></a>
+                <a href="https://www.youtube.com/@MASTERYARSH" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Again Wise. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/hackathon-data.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Inline JS for rendering to keep it simple and fast
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('hackathonGrid');
+            const searchInput = document.getElementById('searchInput');
+
+            function renderHackathons(data) {
+                grid.innerHTML = '';
+
+                if (data.length === 0) {
+                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 50px; color: rgba(255,255,255,0.5);">No hackathons found matching your search.</div>';
+                    return;
+                }
+
+                data.forEach(hack => {
+                    const card = document.createElement('div');
+                    card.className = 'hack-card';
+                    card.innerHTML = `
+                        <div class="hack-header">
+                            <div>
+                                <div class="hack-organizer">${hack.organizer}</div>
+                                <h3 class="hack-title">${hack.name}</h3>
+                            </div>
+                            <span class="hack-type">${hack.type}</span>
+                        </div>
+                        
+                        <div class="hack-details">
+                            <div class="detail-row">
+                                <i class="far fa-calendar-alt"></i>
+                                <span>${hack.dates}</span>
+                            </div>
+                            <div class="detail-row">
+                                <i class="fas fa-signal"></i>
+                                <span>Difficulty: <span class="difficulty-badge diff-${hack.difficulty.split(' ')[0]}">${hack.difficulty}</span></span>
+                            </div>
+                            <p style="margin-top: 15px; font-size: 0.9rem; color: rgba(255,255,255,0.6); line-height: 1.5;">
+                                ${hack.overview}
+                            </p>
+                        </div>
+
+                        <div class="hack-prizes">
+                            <div class="prize-title"><i class="fas fa-trophy"></i> Prize Pool</div>
+                            <div class="prize-value">${hack.prizes}</div>
+                        </div>
+
+                        <div class="hack-tags">
+                            ${hack.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+                        </div>
+
+                        <a href="${hack.link}" target="_blank" class="hack-btn">View Details <i class="fas fa-external-link-alt" style="margin-left: 5px;"></i></a>
+                    `;
+                    grid.appendChild(card);
+                });
+            }
+
+            // Initial Render
+            renderHackathons(hackathonData);
+
+            // Search Functionality
+            searchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtered = hackathonData.filter(hack =>
+                    hack.name.toLowerCase().includes(term) ||
+                    hack.organizer.toLowerCase().includes(term) ||
+                    hack.tags.some(tag => tag.toLowerCase().includes(term))
+                );
+                renderHackathons(filtered);
+            });
+        });
+    </script>
+</body>
+
+</html>

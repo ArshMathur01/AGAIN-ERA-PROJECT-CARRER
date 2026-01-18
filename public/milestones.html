@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Milestones | Again Wise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/milestones.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/sw-handler.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Again <span class="highlight">Wise</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="career-library.html">Careers</a></li>
+                <li><a href="milestones.html" class="active">Milestones</a></li>
+                <li><a href="career-bot.html">AI Bot</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="milestones-section galaxy-bg">
+        <div class="stars"></div>
+        <div class="nebula-glow nebula-1"></div>
+        <div class="nebula-glow nebula-2"></div>
+
+        <div class="container" style="position: relative; z-index: 2;">
+            <!-- Header with Level Info -->
+            <div class="milestones-header">
+                <h1 class="page-title">Your Career <span class="highlight">Galaxy</span></h1>
+                <p class="page-subtitle">Track your progress, build streaks, and conquer the universe of knowledge</p>
+
+                <!-- Gamification Header -->
+                <div class="level-header glass-effect">
+                    <div class="level-circle">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" stroke-dasharray="0, 100"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                id="levelProgressCircle" />
+                        </svg>
+                        <div class="level-number">
+                            <span class="label">LVL</span>
+                            <span class="value" id="userLevel">1</span>
+                        </div>
+                    </div>
+                    <div class="xp-info">
+                        <div class="xp-text">
+                            <span id="currentXP">0</span> / <span id="nextLevelXP">100</span> XP
+                        </div>
+                        <div class="xp-bar-container">
+                            <div class="xp-bar" id="xpBar" style="width: 0%"></div>
+                        </div>
+                        <p class="xp-next">Next Reward: <span class="highlight">Cosmic Badge</span></p>
+                    </div>
+                    <div class="streak-badge glass-strong">
+                        <i class="fas fa-fire"></i>
+                        <span id="headerStreak">0</span> Day Streak
+                    </div>
+                </div>
+            </div>
+
+            <!-- Career Selection (shown initially) -->
+            <div id="careerSelection" class="career-selection">
+                <h2 class="section-title">Choose Your Path</h2>
+                <div class="search-box glass-effect">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="careerSearch" placeholder="Search for a career..."
+                        style="background: transparent; border: none;">
+                </div>
+                <div id="careerGrid" class="career-grid">
+                    <!-- Career cards will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Roadmap View (shown after selection) -->
+            <div id="roadmapView" class="roadmap-view" style="display: none;">
+                <!-- Back Button -->
+                <button id="backBtn" class="back-btn glass-effect">
+                    <i class="fas fa-arrow-left"></i> Change Career
+                </button>
+
+                <!-- Galaxy Path Container -->
+                <div class="galaxy-path-container glass-effect">
+                    <div class="galaxy-header">
+                        <h2 id="selectedCareerTitle" class="neon-text">Career Title</h2>
+                        <div class="galaxy-stats">
+                            <span><i class="fas fa-check-circle"></i> <span id="completionPercent">0%</span>
+                                Complete</span>
+                            <span><i class="fas fa-clock"></i> <span id="timeSpent">0h</span> Invested</span>
+                        </div>
+                    </div>
+
+                    <!-- Visual Galaxy Path -->
+                    <div id="galaxyPath" class="galaxy-path">
+                        <!-- Nodes will be generated here -->
+                    </div>
+                </div>
+
+                <!-- Daily Check-in & Badges Grid -->
+                <div class="dashboard-grid">
+                    <!-- Daily Check-in -->
+                    <div class="daily-checkin glass-card">
+                        <h3 class="section-title">Daily Log</h3>
+                        <div class="checkin-box">
+                            <textarea id="learningInput" placeholder="What did you conquer today?"></textarea>
+                            <button id="submitCheckin" class="btn btn-primary magnetic-btn" style="width: 100%;">
+                                <i class="fas fa-rocket"></i> Log Progress (+50 XP)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Badges -->
+                    <div class="badges-section glass-card">
+                        <h3 class="section-title">Your Achievements</h3>
+                        <div id="badgesGrid" class="badges-grid">
+                            <!-- Badges populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/career-data.js"></script>
+    <script src="js/milestones.js"></script>
+</body>
+
+</html>

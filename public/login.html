@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In | Again Wise</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-section {
+            padding: 120px 0 60px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+        }
+
+        .auth-title {
+            text-align: center;
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: var(--heading-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-block {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .auth-footer a {
+            color: var(--primary-color);
+        }
+
+        .error-msg {
+            color: #ff4d4d;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+            text-align: center;
+        }
+
+        .forgot-link {
+            display: block;
+            text-align: right;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-color);
+        }
+    </style>
+    <script src="js/sw-handler.js"></script>
+</head>
+
+<body>
+    <div class="auth-container">
+        <!-- Visual Side -->
+        <div class="auth-visual">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+        </div>
+
+        <!-- Content Side -->
+        <div class="auth-content">
+            <div class="glass-card">
+                <div class="auth-header">
+                    <h2>Welcome Back</h2>
+                    <p>Enter your credentials to access your account</p>
+                </div>
+
+                <div class="error-msg" id="errorMsg"></div>
+
+                <form id="loginForm">
+                    <div class="input-group">
+                        <input type="email" id="email" placeholder=" " required>
+                        <label for="email">Email Address</label>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="password" id="password" placeholder=" " required>
+                        <label for="password">Password</label>
+                    </div>
+
+                    <div style="text-align: right; margin-bottom: 20px;">
+                        <a href="forgot-password.html"
+                            style="color: rgba(255,255,255,0.5); font-size: 0.85rem; transition: 0.3s;"
+                            onmouseover="this.style.color='#00f3ff'"
+                            onmouseout="this.style.color='rgba(255,255,255,0.5)'">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="auth-btn">
+                        Log In <i class="fas fa-arrow-right" style="margin-left: 10px;"></i>
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div style="display: flex; align-items: center; margin: 25px 0;">
+                    <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                    <span style="padding: 0 15px; color: rgba(255,255,255,0.4); font-size: 0.85rem;">OR</span>
+                    <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                </div>
+
+                <!-- Google Sign-In Button -->
+                <button type="button" id="googleLoginBtn" class="google-btn">
+                    <svg width="18" height="18" viewBox="0 0 18 18" style="margin-right: 12px;">
+                        <path fill="#4285F4"
+                            d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" />
+                        <path fill="#34A853"
+                            d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
+                        <path fill="#FBBC05"
+                            d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z" />
+                        <path fill="#EA4335"
+                            d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.163 6.656 3.58 9 3.58z" />
+                    </svg>
+                    Continue with Google
+                </button>
+
+                <div class="auth-footer-text">
+                    Don't have an account? <a href="signup.html">Sign Up</a>
+                </div>
+
+                <div class="auth-footer-text" style="margin-top: 15px;">
+                    <a href="index.html" style="font-size: 0.85rem; color: rgba(255,255,255,0.4);"><i
+                            class="fas fa-home"></i> Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/auth.js"></script>
+</body>
+
+</html>

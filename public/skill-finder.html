@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Finder | Again Wise</title>
+    <meta name="description" content="Discover your strengths, skills, and ideal learning direction using AI.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/sw-handler.js"></script>
+</head>
+<style>
+    .skill-finder-section {
+        padding: 120px 0 60px;
+        min-height: 100vh;
+    }
+
+    .form-container {
+        background: var(--card-bg);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 40px;
+        border-radius: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: var(--heading-color);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: var(--text-color);
+        font-family: var(--font-body);
+        font-size: 1rem;
+        transition: var(--transition-speed);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    select.form-control option {
+        background: #1a1a20;
+        color: var(--text-color);
+    }
+
+    .checkbox-group {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+    }
+
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 5px;
+        transition: background 0.2s;
+    }
+
+    .checkbox-item:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .results-container {
+        display: none;
+        margin-top: 40px;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .result-card {
+        background: rgba(0, 243, 255, 0.05);
+        border: 1px solid var(--primary-color);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+    }
+
+    .result-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 15px;
+    }
+
+    .result-header i {
+        font-size: 2rem;
+        color: var(--secondary-color);
+    }
+
+    .result-header h3 {
+        font-family: var(--font-heading);
+        font-size: 1.5rem;
+        color: var(--heading-color);
+    }
+
+    .skill-list {
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .skill-item {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 3px solid var(--secondary-color);
+    }
+
+    .skill-item h4 {
+        color: var(--primary-color);
+        margin-bottom: 5px;
+    }
+
+    .skill-matrix {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .matrix-col {
+        background: rgba(0, 0, 0, 0.2);
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .matrix-col h4 {
+        text-align: center;
+        margin-bottom: 15px;
+        font-family: var(--font-heading);
+        font-size: 0.9rem;
+    }
+
+    .high-match {
+        border-top: 3px solid #00ff88;
+    }
+
+    .med-match {
+        border-top: 3px solid #ffcc00;
+    }
+
+    .low-match {
+        border-top: 3px solid #ff4444;
+    }
+
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        border-top-color: var(--primary-color);
+        animation: spin 1s ease-in-out infinite;
+        margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .skill-matrix {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Again <span class="highlight">Wise</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#services">Tools</a></li>
+                <li><a href="index.html#why-us">About</a></li>
+                <li><a href="index.html#footer">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="skill-finder-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>AI Skill <span class="highlight">Intelligence</span> Engine</h2>
+                <p>Discover your perfect skill profile and growth path.</p>
+            </div>
+
+            <div class="form-container" id="skillFormContainer">
+                <form id="skillForm">
+                    <div class="form-group">
+                        <label class="form-label">Current Status</label>
+                        <select class="form-control" id="status" required>
+                            <option value="">Select your status...</option>
+                            <option value="student_school">School Student (Class 8-10)</option>
+                            <option value="student_high">High School (Class 11-12)</option>
+                            <option value="student_college">College Student</option>
+                            <option value="beginner">Beginner / Self-Learner</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subjects/Topics of Interest</label>
+                        <input type="text" class="form-control" id="interests"
+                            placeholder="e.g. Math, Coding, Art, Physics, Business..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">What do you enjoy doing most?</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item"><input type="checkbox" name="activities"
+                                    value="solving_puzzles"> Solving Puzzles</label>
+                            <label class="checkbox-item"><input type="checkbox" name="activities" value="creating_art">
+                                Creating Art/Design</label>
+                            <label class="checkbox-item"><input type="checkbox" name="activities" value="writing">
+                                Writing/Storytelling</label>
+                            <label class="checkbox-item"><input type="checkbox" name="activities"
+                                    value="building_things"> Building Things</label>
+                            <label class="checkbox-item"><input type="checkbox" name="activities"
+                                    value="analyzing_data"> Analyzing Data</label>
+                            <label class="checkbox-item"><input type="checkbox" name="activities" value="leading_teams">
+                                Leading Teams</label>
+                            <label class="checkbox-item"><input type="checkbox" name="activities" value="coding">
+                                Coding/Tech</label>
+                            <label class="checkbox-item"><input type="checkbox" name="activities"
+                                    value="helping_people"> Helping People</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Preferred Learning Style</label>
+                        <select class="form-control" id="learningStyle">
+                            <option value="visual">Visual (Videos, Diagrams)</option>
+                            <option value="practical">Practical (Doing, Building)</option>
+                            <option value="reading">Reading & Writing</option>
+                            <option value="auditory">Listening & Discussing</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Ideal Work Environment</label>
+                        <select class="form-control" id="environment">
+                            <option value="remote">Remote / Digital Nomad</option>
+                            <option value="office">Structured Office / Corporate</option>
+                            <option value="hybrid">Hybrid / Flexible</option>
+                            <option value="field">Field Work / On-site</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Problem Solving Style</label>
+                        <select class="form-control" id="solvingStyle">
+                            <option value="logical">Logical & Structured (Step-by-step)</option>
+                            <option value="intuitive">Intuitive & Creative (Big Picture)</option>
+                            <option value="experimental">Experimental (Trial & Error)</option>
+                            <option value="collaborative">Collaborative (Brainstorming)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Team Preference</label>
+                        <select class="form-control" id="teamPref">
+                            <option value="solo">Solo / Independent Contributor</option>
+                            <option value="small">Small Agile Team (Startups)</option>
+                            <option value="large">Large Organization (Stability)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Primary Motivation</label>
+                        <select class="form-control" id="motivation">
+                            <option value="innovation">Innovation & Creating New Things</option>
+                            <option value="money">Financial Growth & Stability</option>
+                            <option value="impact">Social Impact & Helping Others</option>
+                            <option value="mastery">Deep Technical Mastery</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Analyze My Profile <i
+                                class="fa-solid fa-wand-magic-sparkles"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="spinner"></div>
+                <h3>Analyzing your profile...</h3>
+                <p>Matching with 400+ career paths</p>
+            </div>
+
+            <div class="results-container" id="resultsContainer">
+                <!-- Results will be injected here by JS -->
+            </div>
+
+            <div style="text-align: center; margin-top: 30px; display: none;" id="resetBtnContainer">
+                <button class="btn btn-secondary" onclick="location.reload()">Analyze Another Profile</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <a href="#">Again <span class="highlight">Wise</span></a>
+                <p>Tech Production</p>
+            </div>
+            <div class="footer-links">
+                <a href="mailto:arshmathur01@zohomail.in"><i class="fa-solid fa-envelope"></i></a>
+                <a href="https://www.instagram.com/_arsh_mathur/" target="_blank"><i
+                        class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.linkedin.com/in/arsh-mathur-451262219" target="_blank"><i
+                        class="fa-brands fa-linkedin"></i></a>
+                <a href="https://www.youtube.com/@MASTERYARSH" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Again Wise. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="js/protect-page.js"></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/skill-finder.js" defer></script>
+    <script src="js/bot-widget.js" defer></script>
+</body>
+
+</html>

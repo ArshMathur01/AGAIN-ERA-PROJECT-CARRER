@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter the Wise Universe | Authentication</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description"
+        content="Join Wise - Build, learn, and innovate with AI. Create your Again Wise identity and access cutting-edge AI tools and resources.">
+
+    <!-- Performance & SEO Meta Tags -->
+    <meta name="theme-color" content="#050507">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Enter the Wise Universe | Authentication">
+    <meta property="og:description" content="Join Wise - Build, learn, and innovate with AI.">
+    <meta property="og:type" content="website">
+
+    <!-- Preload Critical Assets -->
+    <link rel="preload" href="css/auth-styles.css" as="style">
+    <link rel="preload"
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
+        as="style">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="https://www.gstatic.com">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/auth-styles.css">
+    <script>
+        // Again Wise - Nuclear Service Worker Shield (V3 - Ultimate)
+        (function () {
+            'use strict';
+            const noop = () => Promise.resolve();
+            const mockReg = {
+                installing: null, waiting: null, active: null, scope: '/',
+                updateViaCache: 'imports', addEventListener: () => { },
+                removeEventListener: () => { }, dispatchEvent: () => true,
+                unregister: () => Promise.resolve(true), update: noop,
+                showNotification: noop, ready: new Promise(() => { })
+            };
+            const swMock = {
+                register: () => { console.log('🛡️ SW Blocked'); return Promise.resolve(mockReg); },
+                getRegistration: () => Promise.resolve(mockReg),
+                getRegistrations: () => Promise.resolve([]),
+                ready: new Promise(() => { }),
+                addEventListener: () => { },
+                removeEventListener: () => { },
+                controller: null,
+                startMessages: () => { }
+            };
+            try {
+                Object.defineProperty(navigator, 'serviceWorker', {
+                    get: () => swMock, configurable: false, enumerable: true
+                });
+            } catch (e) {
+                try { navigator.serviceWorker.register = swMock.register; } catch (err) { }
+            }
+            const handler = (e) => {
+                const msg = e.message || (e.reason && (e.reason.message || e.reason)) || "";
+                if (msg.toString().includes('ServiceWorker') || msg.toString().includes('InvalidStateError')) {
+                    e.preventDefault(); e.stopPropagation();
+                }
+            };
+            window.addEventListener('error', handler, true);
+            window.addEventListener('unhandledrejection', handler, true);
+        })();
+    </script>
+    <script src="js/sw-handler.js"></script>
+</head>
+
+
+<body>
+    <!-- Animated Particle Background -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Main Auth Container -->
+    <div class="auth-wrapper">
+        <!-- Back to Home -->
+        <a href="index.html" class="back-home">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </a>
+
+        <!-- Glassmorphism Auth Card -->
+        <div class="glass-auth-card" id="authCard">
+            <!-- Auth Header -->
+            <div class="auth-header">
+                <div class="logo-cosmic">Wise</div>
+                <h1 id="authTitle">Enter the Wise Universe</h1>
+                <p id="authSubtitle">Build, learn, and innovate with AI</p>
+            </div>
+
+            <!-- Toggle Switch -->
+            <div class="auth-toggle" id="authToggle">
+                <button class="toggle-btn active" data-mode="signin">Sign In</button>
+                <button class="toggle-btn" data-mode="signup">Sign Up</button>
+                <div class="toggle-indicator"></div>
+            </div>
+
+            <!-- Alert Messages -->
+            <div class="alert-container" id="alertContainer"></div>
+
+            <!-- Sign In Form -->
+            <form class="auth-form active" id="signinForm" data-mode="signin">
+                <div class="input-cosmic">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="signin-email" placeholder=" " required>
+                    <label>Email Address</label>
+                    <div class="input-glow"></div>
+                </div>
+
+                <div class="input-cosmic">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="signin-password" placeholder=" " required>
+                    <label>Password</label>
+                    <div class="input-glow"></div>
+                    <button type="button" class="password-toggle" onclick="togglePassword('signin-password')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                <a href="forgot-password.html" class="forgot-link">
+                    <i class="fas fa-question-circle"></i> Forgot Password?
+                </a>
+
+                <button type="submit" class="btn-cosmic" id="signinBtn">
+                    <span>Launch Dashboard</span>
+                    <i class="fas fa-rocket"></i>
+                    <div class="btn-glow"></div>
+                </button>
+            </form>
+
+            <!-- Sign Up Form (Progressive 3-Step) -->
+            <form class="auth-form" id="signupForm" data-mode="signup">
+                <!-- Progress Indicator -->
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-ring">
+                        <svg width="60" height="60">
+                            <circle cx="30" cy="30" r="26" class="progress-bg"></circle>
+                            <circle cx="30" cy="30" r="26" class="progress-bar" id="progressBar"></circle>
+                        </svg>
+                        <span class="progress-text" id="progressText">1/3</span>
+                    </div>
+                    <p class="progress-label" id="progressLabel">Basic Info</p>
+                </div>
+
+                <!-- Step 1: Name + Email -->
+                <div class="signup-step active" data-step="1">
+                    <div class="input-cosmic">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="signup-name" placeholder=" " required>
+                        <label>Full Name</label>
+                        <div class="input-glow"></div>
+                    </div>
+
+                    <div class="input-cosmic">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" id="signup-email" placeholder=" " required>
+                        <label>Email Address</label>
+                        <div class="input-glow"></div>
+                    </div>
+
+                    <button type="button" class="btn-cosmic" onclick="nextStep(2)">
+                        <span>Continue</span>
+                        <i class="fas fa-arrow-right"></i>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+
+                <!-- Step 2: Password + Confirm -->
+                <div class="signup-step" data-step="2">
+                    <div class="input-cosmic">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="signup-password" placeholder=" " required minlength="6">
+                        <label>Password</label>
+                        <div class="input-glow"></div>
+                        <button type="button" class="password-toggle" onclick="togglePassword('signup-password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <!-- Password Strength Meter -->
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <p class="strength-text" id="strengthText">Enter a password</p>
+                    </div>
+
+                    <div class="input-cosmic">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="signup-password-confirm" placeholder=" " required>
+                        <label>Confirm Password</label>
+                        <div class="input-glow"></div>
+                        <button type="button" class="password-toggle"
+                            onclick="togglePassword('signup-password-confirm')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+
+                    <div class="step-buttons">
+                        <button type="button" class="btn-secondary" onclick="prevStep(1)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="button" class="btn-cosmic" onclick="nextStep(3)">
+                            <span>Continue</span>
+                            <i class="fas fa-arrow-right"></i>
+                            <div class="btn-glow"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Role Selection -->
+                <div class="signup-step" data-step="3">
+                    <h3 style="text-align: center; margin-bottom: 20px; color: #fff;">Choose Your Path</h3>
+
+                    <div class="role-grid" id="roleGrid">
+                        <div class="role-card" data-role="Student">
+                            <i class="fas fa-graduation-cap"></i>
+                            <h4>Student</h4>
+                            <p>Learning ML & AI</p>
+                        </div>
+                        <div class="role-card" data-role="Researcher">
+                            <i class="fas fa-flask"></i>
+                            <h4>Researcher</h4>
+                            <p>Advancing Science</p>
+                        </div>
+                        <div class="role-card" data-role="Developer">
+                            <i class="fas fa-code"></i>
+                            <h4>Developer</h4>
+                            <p>Building Products</p>
+                        </div>
+                        <div class="role-card" data-role="Founder">
+                            <i class="fas fa-rocket"></i>
+                            <h4>Founder</h4>
+                            <p>Creating Startups</p>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="signup-role" required>
+
+                    <div class="step-buttons">
+                        <button type="button" class="btn-secondary" onclick="prevStep(2)">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button type="submit" class="btn-cosmic" id="signupBtn">
+                            <span>Create My ML Identity</span>
+                            <i class="fas fa-user-plus"></i>
+                            <div class="btn-glow"></div>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+
+
+            <!-- Divider -->
+            <div class="auth-divider">
+                <span>OR</span>
+            </div>
+
+            <!-- Google Sign-In -->
+            <button type="button" class="google-btn" id="googleAuthBtn">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/button/google.svg" alt="Google">
+                <span>Continue with Google</span>
+            </button>
+        </div>
+
+        <!-- Floating Orbs -->
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/particles.js"></script>
+    <script type="module" src="js/auth-client.js"></script>
+</body>
+
+</html>

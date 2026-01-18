@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Again Wise</title>
+
+    <!-- Preload Critical Assets -->
+    <link rel="preload" href="css/style.css" as="style">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.gstatic.com">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="https://www.gstatic.com">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/sw-handler.js"></script>
+
+    <!-- Scripts -->
+    <script type="module" src="js/dashboard-auth.js" defer></script>
+    <style>
+        .dashboard-section {
+            padding: 120px 0 60px;
+            min-height: 100vh;
+        }
+
+        .welcome-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .welcome-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--heading-color);
+        }
+
+        .welcome-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+        }
+
+        .logout-btn {
+            margin-top: 20px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Again <span class="highlight">Wise</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#services">Tools</a></li>
+                <li><a href="#" id="logoutBtn">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="dashboard-section">
+        <div class="container">
+            <div class="welcome-card">
+                <h1 class="welcome-title">Welcome, <span class="highlight" id="userName">User</span>!</h1>
+                <p class="welcome-text">You have successfully logged in to your secure dashboard.</p>
+                <button class="btn btn-secondary logout-btn" onclick="document.getElementById('logoutBtn').click()">Log
+                    Out</button>
+            </div>
+
+            <!-- Placeholder for future dashboard content -->
+            <div class="services-grid">
+                <!-- Card 1 -->
+                <a href="career-library.html" class="service-card">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-compass"></i>
+                    </div>
+                    <h3>Path Definer</h3>
+                    <p>AI-powered career and study path guidance for students.</p>
+                </a>
+
+                <!-- Card 2 -->
+                <a href="skill-finder.html" class="service-card">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </div>
+                    <h3>Skill Determining</h3>
+                    <p>Discover your strengths, skills, and ideal learning direction using AI.</p>
+                </a>
+
+                <!-- Card 3 -->
+                <a href="book-library.html" class="service-card">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <h3>Best Books Rec.</h3>
+                    <p>AI-curated best books for skills, exams, and technology.</p>
+                </a>
+
+                <!-- Card 4 -->
+                <a href="summarizer.html" class="service-card">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <h3>PDF Summarizer</h3>
+                    <p>Upload PDFs and get clear, student-friendly summaries instantly.</p>
+                </a>
+
+                <!-- Card 5 -->
+                <a href="daily-prompts.html" class="service-card">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h3>Daily AI Prompts</h3>
+                    <p>Fresh high-level AI prompts every day for learning and creativity.</p>
+                </a>
+
+                <!-- Card 6 -->
+                <a href="tools-library.html" class="service-card">
+                    <div class="icon-box">
+                        <i class="fa-solid fa-wrench"></i>
+                    </div>
+                    <h3>Top 50 Free Tools</h3>
+                    <p>A curated collection of the top 50 free AI tools every student should know.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+</body>
+
+</html>

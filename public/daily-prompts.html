@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily AI Prompts | Again Wise</title>
+    <meta name="description"
+        content="Fresh high-level AI prompts every day for learning, creativity, and productivity.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;500;700;900&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/sw-handler.js"></script>
+    <style>
+        .prompts-section {
+            padding: 120px 0 60px;
+            min-height: 100vh;
+        }
+
+        .prompt-of-day {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(188, 19, 254, 0.1));
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prompt-of-day::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .pod-badge {
+            background: var(--primary-color);
+            color: #000;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .pod-content h3 {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--heading-color);
+        }
+
+        .pod-text {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .category-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .cat-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-speed);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cat-btn:hover,
+        .cat-btn.active {
+            background: var(--secondary-color);
+            color: #fff;
+            border-color: var(--secondary-color);
+        }
+
+        .prompts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .prompt-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            transition: var(--transition-speed);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .prompt-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: 0 5px 20px rgba(0, 243, 255, 0.1);
+        }
+
+        .prompt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .prompt-title {
+            font-family: var(--font-heading);
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .prompt-icon {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 1.2rem;
+        }
+
+        .prompt-body {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            color: rgba(224, 224, 224, 0.9);
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition-speed);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--primary-color);
+        }
+
+        .copy-btn.copied {
+            background: var(--primary-color);
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Again <span class="highlight">Wise</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#services">Tools</a></li>
+                <li><a href="index.html#why-us">About</a></li>
+                <li><a href="index.html#footer">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="prompts-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Daily AI <span class="highlight">Prompts</span></h2>
+                <p>Unlock the power of AI with curated prompts for every aspect of student life.</p>
+            </div>
+
+            <!-- Prompt of the Day -->
+            <div class="prompt-of-day">
+                <span class="pod-badge">🚀 PROMPT OF THE DAY</span>
+                <div class="pod-content">
+                    <h3 id="podTitle">Loading...</h3>
+                    <p class="pod-text" id="podText">Loading prompt...</p>
+                    <button class="btn btn-primary" id="podCopyBtn">
+                        <i class="fa-regular fa-copy"></i> Copy Prompt
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="category-nav" id="categoryNav">
+                <button class="cat-btn active" data-category="all">All</button>
+                <button class="cat-btn" data-category="Mindset"><i class="fa-solid fa-brain"></i> Mindset</button>
+                <button class="cat-btn" data-category="Study"><i class="fa-solid fa-book"></i> Study</button>
+                <button class="cat-btn" data-category="Student Life"><i class="fa-solid fa-school"></i> Student
+                    Life</button>
+                <button class="cat-btn" data-category="Career"><i class="fa-solid fa-briefcase"></i> Career</button>
+                <button class="cat-btn" data-category="Finance"><i class="fa-solid fa-coins"></i> Finance</button>
+                <button class="cat-btn" data-category="Productivity"><i class="fa-solid fa-clock"></i>
+                    Productivity</button>
+                <button class="cat-btn" data-category="Tech"><i class="fa-solid fa-laptop-code"></i> Tech</button>
+                <button class="cat-btn" data-category="Health"><i class="fa-solid fa-heart-pulse"></i> Health</button>
+                <button class="cat-btn" data-category="Social"><i class="fa-solid fa-comments"></i> Social</button>
+                <button class="cat-btn" data-category="Creativity"><i class="fa-solid fa-lightbulb"></i>
+                    Creativity</button>
+            </div>
+
+            <!-- Prompts Grid -->
+            <div class="prompts-grid" id="promptsGrid">
+                <!-- Prompts injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <a href="#">Again <span class="highlight">Wise</span></a>
+                <p>Tech Production</p>
+            </div>
+            <div class="footer-links">
+                <a href="mailto:arshmathur01@zohomail.in"><i class="fa-solid fa-envelope"></i></a>
+                <a href="https://www.instagram.com/_arsh_mathur/" target="_blank"><i
+                        class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.linkedin.com/in/arsh-mathur-451262219" target="_blank"><i
+                        class="fa-brands fa-linkedin"></i></a>
+                <a href="https://www.youtube.com/@MASTERYARSH" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Again Wise. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/prompt-data.js"></script>
+    <script src="js/daily-prompts.js"></script>
+    <script src="js/founder-protection.js"></script>
+</body>
+
+</html>

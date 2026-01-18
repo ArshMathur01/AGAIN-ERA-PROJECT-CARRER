@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script>
+        // Immediate Service Worker Neutralization
+        (function() {
+            try {
+                const mock = { register: () => Promise.resolve({}), getRegistration: () => Promise.resolve({}), getRegistrations: () => Promise.resolve([]), ready: new Promise(() => {}) };
+                Object.defineProperty(navigator, "serviceWorker", { get: () => mock, configurable: false });
+            } catch (e) {}
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HyperIntellect PDF Synthesizer v∞ | Again Wise</title>
+    <meta name="description"
+        content="Elite-grade AI designed to understand, reason, compress, reorganize, and elevate PDF documents.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/sw-handler.js"></script>
+</head>
+<style>
+    :root {
+        --hyper-accent: #00f3ff;
+        --hyper-bg: #0a0a12;
+        --hyper-card: rgba(10, 10, 18, 0.8);
+    }
+
+    .summarizer-section {
+        padding: 120px 0 60px;
+        min-height: 100vh;
+        background: radial-gradient(circle at top center, rgba(0, 243, 255, 0.05), transparent 70%);
+    }
+
+    .hyper-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .hyper-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 2.5rem;
+        background: linear-gradient(90deg, #fff, var(--hyper-accent));
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+        letter-spacing: 2px;
+    }
+
+    .hyper-subtitle {
+        font-family: 'JetBrains Mono', monospace;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.9rem;
+    }
+
+    .input-container {
+        background: var(--hyper-card);
+        border: 1px solid rgba(0, 243, 255, 0.2);
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        box-shadow: 0 0 30px rgba(0, 243, 255, 0.05);
+        backdrop-filter: blur(10px);
+    }
+
+    .mode-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .mode-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        color: var(--text-color);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 1px;
+    }
+
+    .mode-btn:hover {
+        border-color: var(--hyper-accent);
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+    }
+
+    .mode-btn.active {
+        background: rgba(0, 243, 255, 0.1);
+        border-color: var(--hyper-accent);
+        color: var(--hyper-accent);
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+    }
+
+    textarea {
+        width: 100%;
+        height: 200px;
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 20px;
+        color: var(--text-color);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+        resize: vertical;
+        margin-bottom: 20px;
+        transition: var(--transition-speed);
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: var(--hyper-accent);
+        box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+    }
+
+    .action-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .file-upload {
+        position: relative;
+        overflow: hidden;
+        display: inline-block;
+    }
+
+    .file-upload input[type=file] {
+        font-size: 100px;
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .upload-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 10px 20px;
+        border-radius: 8px;
+        color: var(--text-color);
+        cursor: pointer;
+        transition: var(--transition-speed);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.9rem;
+    }
+
+    .upload-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--hyper-accent);
+        border-color: var(--hyper-accent);
+    }
+
+    .analyze-btn {
+        background: var(--hyper-accent);
+        color: #000;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+    }
+
+    .analyze-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 30px rgba(0, 243, 255, 0.6);
+    }
+
+    .results-container {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .report-card {
+        background: var(--hyper-card);
+        border: 1px solid rgba(0, 243, 255, 0.1);
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 30px;
+        position: relative;
+    }
+
+    .report-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--hyper-accent), transparent);
+    }
+
+    .report-header {
+        background: rgba(0, 0, 0, 0.3);
+        padding: 20px 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .report-header h2 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 1.2rem;
+        color: var(--hyper-accent);
+        margin: 0;
+        letter-spacing: 1px;
+    }
+
+    .report-body {
+        padding: 40px;
+    }
+
+    .layer-badge {
+        display: inline-block;
+        background: rgba(0, 243, 255, 0.1);
+        color: var(--hyper-accent);
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        margin-bottom: 15px;
+        border: 1px solid rgba(0, 243, 255, 0.2);
+    }
+
+    .section-title {
+        font-family: 'Orbitron', sans-serif;
+        color: #fff;
+        font-size: 1.1rem;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-content {
+        color: rgba(224, 224, 224, 0.9);
+        line-height: 1.8;
+        font-size: 1rem;
+    }
+
+    .bullet-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .bullet-list li {
+        position: relative;
+        padding-left: 25px;
+        margin-bottom: 15px;
+    }
+
+    .bullet-list li::before {
+        content: "▹";
+        color: var(--hyper-accent);
+        position: absolute;
+        left: 0;
+        font-family: 'JetBrains Mono', monospace;
+    }
+
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 10, 18, 0.9);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        backdrop-filter: blur(10px);
+    }
+
+    .cyber-loader {
+        width: 100px;
+        height: 100px;
+        border: 2px solid transparent;
+        border-top: 2px solid var(--hyper-accent);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .cyber-loader::before {
+        content: '';
+        position: absolute;
+        top: 5px;
+        left: 5px;
+        right: 5px;
+        bottom: 5px;
+        border: 2px solid transparent;
+        border-top: 2px solid #bc13fe;
+        border-radius: 50%;
+        animation: spin 2s linear infinite reverse;
+    }
+
+    .cyber-loader::after {
+        content: '';
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        right: 15px;
+        bottom: 15px;
+        border: 2px solid transparent;
+        border-top: 2px solid #fff;
+        border-radius: 50%;
+        animation: spin 3s linear infinite;
+    }
+
+    .loading-text {
+        font-family: 'Orbitron', sans-serif;
+        color: var(--hyper-accent);
+        letter-spacing: 3px;
+        animation: pulse 1.5s infinite;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    .key-takeaway {
+        background: rgba(0, 243, 255, 0.05);
+        border-left: 3px solid var(--hyper-accent);
+        padding: 20px;
+        margin-top: 30px;
+    }
+</style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Again <span class="highlight">Wise</span></a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#services">Tools</a></li>
+                <li><a href="index.html#why-us">About</a></li>
+                <li><a href="index.html#footer">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="summarizer-section">
+        <div class="container">
+            <div class="hyper-header">
+                <h1 class="hyper-title">HyperIntellect v∞</h1>
+                <p class="hyper-subtitle">ELITE-GRADE PDF SYNTHESIZER & COGNITIVE ENGINE</p>
+            </div>
+
+            <div class="input-container">
+                <div class="mode-selector" id="modeSelector">
+                    <div class="mode-btn active" data-mode="deep">
+                        <i class="fa-solid fa-layer-group"></i> DEEP MODE
+                    </div>
+                    <div class="mode-btn" data-mode="exam">
+                        <i class="fa-solid fa-graduation-cap"></i> EXAM MODE
+                    </div>
+                    <div class="mode-btn" data-mode="founder">
+                        <i class="fa-solid fa-rocket"></i> FOUNDER MODE
+                    </div>
+                    <div class="mode-btn" data-mode="revision">
+                        <i class="fa-solid fa-bolt"></i> REVISION MODE
+                    </div>
+                </div>
+
+                <textarea id="textInput" placeholder="Paste document content or upload PDF..."></textarea>
+
+                <div class="action-bar">
+                    <div class="file-upload">
+                        <label class="upload-btn">
+                            <i class="fa-solid fa-file-pdf"></i> Upload PDF / TXT
+                            <input type="file" id="fileInput" accept=".txt,.pdf">
+                        </label>
+                    </div>
+                    <button class="analyze-btn" id="analyzeBtn">
+                        <i class="fa-solid fa-microchip"></i> INITIATE SYNTHESIS
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="cyber-loader"></div>
+                <div class="loading-text">SYNTHESIZING INTELLIGENCE...</div>
+                <div style="margin-top: 10px; font-family: 'JetBrains Mono'; font-size: 0.8rem; color: rgba(255,255,255,0.5);"
+                    id="loadingStatus">Layer 1: Semantic Extraction</div>
+            </div>
+
+            <!-- Results Container -->
+            <div class="results-container" id="resultsContainer">
+                <div class="report-card">
+                    <div class="report-header">
+                        <h2>INTELLIGENCE REPORT</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="window.print()">
+                            <i class="fa-solid fa-print"></i> EXPORT
+                        </button>
+                    </div>
+                    <div class="report-body" id="reportBody">
+                        <!-- Content injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <a href="#">Again <span class="highlight">Wise</span></a>
+                <p>Tech Production</p>
+            </div>
+            <div class="footer-links">
+                <a href="mailto:arshmathur01@zohomail.in"><i class="fa-solid fa-envelope"></i></a>
+                <a href="https://www.instagram.com/_arsh_mathur/" target="_blank"><i
+                        class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.linkedin.com/in/arsh-mathur-451262219" target="_blank"><i
+                        class="fa-brands fa-linkedin"></i></a>
+                <a href="https://www.youtube.com/@MASTERYARSH" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Again Wise. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="js/protect-page.js"></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/summarizer.js" defer></script>
+</body>
+
+</html>
